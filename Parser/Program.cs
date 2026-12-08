@@ -1,7 +1,11 @@
 ﻿using Common;
 using HtmlAgilityPack;
+using Newtonsoft.Json;
+using System.Data;
 using System.Diagnostics;
 using System.Net;
+using System.Net.Sockets;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace Parser
@@ -34,13 +38,43 @@ namespace Parser
             if (String.IsNullOrEmpty(period) == false)
                 Month = Convert.ToInt32(period);
 
+            SyncGetContent();
             Timer = new System.Timers.Timer(TimeUpdate * 1000);
             Timer.Elapsed += TimerTick;
             Timer.Start();
 
+            StartServer();
+
             Console.Read();
             Trace.Flush();
 
+        }
+
+        public static void StartServer()
+        {
+            IPEndPoint EndPoint = new IPEndPoint(
+                IPAddress.Parse("127.0.0.1"), 5000);
+            Socket sListner = new Socket(
+                AddressFamily.InterNetwork,
+                SocketType.Stream, 
+                ProtocolType.Tcp);
+            sListner.Bind(EndPoint);
+            sListner.Listen(10);
+            while (true)
+            {
+                Socket Handler = sListner.Accept();
+                byte[] buffer = new byte[10485760];
+                int Bytelenght = Handler.Receive(buffer);
+                string Message = Encoding.UTF8.GetString((buffer), 0, Bytelenght);
+                Command command = JsonConvert.DeserializeObject<Command>(Message);
+
+                if(command.Message == "start")
+                {
+                    string Response = JsonConvert.SerializeObject(News);
+                    buffer = Encoding.UTF8.GetBytes(Response);
+                    Handler.Send(buffer);
+                }
+            }
         }
 
         public static void TimerTick(object sender, System.Timers.ElapsedEventArgs e) => SyncGetContent();

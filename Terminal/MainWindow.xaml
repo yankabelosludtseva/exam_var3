@@ -19,11 +19,12 @@
                     <GridViewColumn Header="Дата" DisplayMemberBinding="{Binding Date, StringFormat=dd.MM.yyyy}"/>
                     <GridViewColumn Header="Анонс" DisplayMemberBinding="{Binding Anons}"/>
                     <GridViewColumn Header="Ссылка на изображение" DisplayMemberBinding="{Binding SrcImg }"/>
-                    <GridViewColumn Header="Ссылка на новость" DisplayMemberBinding="{Binding urlNew}"/>
+                    <GridViewColumn Header="Ссылка на новость" DisplayMemberBinding="{Binding UrlNew}"/>
                 </GridView>
             </ListView.View>
         </ListView>
-        
 
+        <Button Content="Получить" x:Name="button" Grid.Row="1"
+                Click="Get" HorizontalAlignment="Left" Width="130" Height="33"/>
     </Grid>
 </Window>
